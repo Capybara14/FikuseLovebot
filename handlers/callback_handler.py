@@ -28,7 +28,9 @@ async def inline_buttons_handler(call: types.CallbackQuery, callback_data: BtnCa
                                                                             None) or author_msg_user_name or author_msg_user_id
         author_msg_gender = storage.users_cache[author_msg_user_id].get("gender")
         cmd = storage.find_cmd(cmd_id)
-        if not cmd: return
+        if not cmd:
+            await call.answer()
+            return
         emoji = cmd["title"].split()[0] + " | "
         if str(call.from_user.id) != author_msg_user_id:
             storage.increment_uses(cmd_id)
@@ -53,7 +55,9 @@ async def inline_buttons_handler(call: types.CallbackQuery, callback_data: BtnCa
         author_msg_user_name = storage.users_cache[author_msg_user_id].get("user_name", None)
         user_gender = storage.users_cache[str(call.from_user.id)].get("gender")
         cmd = storage.find_cmd(cmd_id)
-        if not cmd: return
+        if not cmd:
+            await call.answer()
+            return
         emoji = "❌ | "
         if str(call.from_user.id) != author_msg_user_id:
             storage.increment_uses(cmd_id)
@@ -69,6 +73,7 @@ async def inline_buttons_handler(call: types.CallbackQuery, callback_data: BtnCa
                 parse_mode="HTML",
                 link_preview_options=types.LinkPreviewOptions(is_disabled=True),
             )
+    await call.answer()
 
 
 def format_command_details(cmd):
