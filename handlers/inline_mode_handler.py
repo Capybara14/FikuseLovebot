@@ -118,10 +118,10 @@ async def inline_handler(query: types.InlineQuery, storage):
                         description=user_first_name + " " + gender_match_text(cmd["text_response"],
                                                                               user_gender) + f" @{recipient_user_name}",
                         input_message_content=types.InputTextMessageContent(message_text=(
-                            f'{emoji}{html_link_to_user(user_id, user_name)}'
+                            f'<b>{emoji}{html_link_to_user(user_id, user_name)}'
                             f"{html.escape(user_first_name)}</a> "
                             f"{gender_match_text(cmd['text_response'], user_gender)} "
-                            f'{html_link_to_user(None, recipient_user_name)}{html.escape(recipient_first_name)}</a>'
+                            f'{html_link_to_user(None, recipient_user_name)}{html.escape(recipient_first_name)}</a></b>'
                         ),
                             parse_mode="HTML",
                             link_preview_options=types.LinkPreviewOptions(
