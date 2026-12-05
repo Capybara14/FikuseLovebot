@@ -106,7 +106,7 @@ async def choose_chat_menu(message, bot, storage, user_id, bot_message_id=None):
     kb = await choose_chat_keyboard(chats, bot) if chats else None
     if kb and kb.inline_keyboard:
         rich_msg = InputRichMessage(
-            blocks=[InputRichBlockSectionHeading(size=4, text="Выберите чат для настройки:")]
+            blocks=[InputRichBlockParagraph(text="Выберите чат для настройки:")]
         )
         if bot_message_id is not None:
             await bot.edit_message_text(
@@ -120,8 +120,7 @@ async def choose_chat_menu(message, bot, storage, user_id, bot_message_id=None):
     else:
         rich_msg = InputRichMessage(
             blocks=[
-                InputRichBlockSectionHeading(
-                    size=4,
+                InputRichBlockParagraph(
                     text="❗ Вы не являетесь админом ни одного из чатов, где есть бот",
                 )
             ]

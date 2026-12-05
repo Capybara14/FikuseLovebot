@@ -35,11 +35,11 @@ async def inline_buttons_handler(call: types.CallbackQuery, callback_data: BtnCa
         if str(call.from_user.id) != author_msg_user_id:
             storage.increment_uses(cmd_id)
             text = (
-                f'{emoji}{html_link_to_user(author_msg_user_id, author_msg_user_name)}'
+                f'<b>{emoji}{html_link_to_user(author_msg_user_id, author_msg_user_name)}'
                 f"{html.escape(author_msg_first_name)}</a> "
                 f"{gender_match_text(cmd['text_response'], author_msg_gender)} "
                 f'{html_link_to_user(call.from_user.id, call.from_user.username)}'
-                f"{html.escape(call.from_user.first_name)}</a>"
+                f"{html.escape(call.from_user.first_name)}</a></b>"
             )
             await call.bot.edit_message_text(
                 text=text,
@@ -62,9 +62,9 @@ async def inline_buttons_handler(call: types.CallbackQuery, callback_data: BtnCa
         if str(call.from_user.id) != author_msg_user_id:
             storage.increment_uses(cmd_id)
             text = (
-                f'{emoji}{html_link_to_user(call.from_user.id, call.from_user.username)}'
+                f'<b>{emoji}{html_link_to_user(call.from_user.id, call.from_user.username)}'
                 f"{html.escape(call.from_user.first_name)}</a> "
-                f"{gender_match_text(cmd['text_deny'], user_gender)}"
+                f"{gender_match_text(cmd['text_deny'], user_gender)}</b>"
             )
             await call.bot.edit_message_text(
                 text=text,
