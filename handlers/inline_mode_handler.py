@@ -42,7 +42,7 @@ async def inline_handler(query: types.InlineQuery, storage):
 
     results = []
     for cmd in all_commands:
-        emoji = cmd["title"].split()[0] + " | "
+        emoji = cmd["title"].split()[0]
         if (not user_input_search or user_input_search in cmd["title"].lower()) and len(results) < 50:
             if "add_cmd" in recipient_user_name and recipient_user_name.split(":")[1] in storage.users_cache.get(
                     user_id).get("chats"):
@@ -98,7 +98,7 @@ async def inline_handler(query: types.InlineQuery, storage):
                         description=user_first_name + " " + gender_match_text(cmd["text_response"],
                                                                               user_gender) + " @username",
                         input_message_content=types.InputTextMessageContent(message_text=(
-                            f'<b>{emoji}{html_link_to_user(user_id, user_name)}'
+                            f'{emoji} | <b>{html_link_to_user(user_id, user_name)}'
                             f"{html.escape(user_first_name)}</a> "
                             f"хочет {html.escape(cmd['title'].split(maxsplit=1)[-1].lower())}</b>"),
                             parse_mode="HTML",
@@ -118,7 +118,7 @@ async def inline_handler(query: types.InlineQuery, storage):
                         description=user_first_name + " " + gender_match_text(cmd["text_response"],
                                                                               user_gender) + f" @{recipient_user_name}",
                         input_message_content=types.InputTextMessageContent(message_text=(
-                            f'<b>{emoji}{html_link_to_user(user_id, user_name)}'
+                            f'{emoji} | <b>{html_link_to_user(user_id, user_name)}'
                             f"{html.escape(user_first_name)}</a> "
                             f"{gender_match_text(cmd['text_response'], user_gender)} "
                             f'{html_link_to_user(None, recipient_user_name)}{html.escape(recipient_first_name)}</a></b>'

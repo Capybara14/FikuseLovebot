@@ -233,8 +233,8 @@ async def rp_handler(message: types.Message, storage):
 
     gender = storage.users_cache.get(str(author_id), {}).get("gender")
     text = (
-        f'<b>{cmd["title"].split()[0]} | '
-        f"{link_author}{html.escape(author_first_name)}</a> "
+        f'{cmd["title"].split()[0]} | '
+        f"<b>{link_author}{html.escape(author_first_name)}</a> "
         f"{gender_match_text(cmd['text_response'], gender)} "
         f"{link_target}{html.escape(target_first_name)}</a></b>"
     )
