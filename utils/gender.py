@@ -29,5 +29,10 @@ def gender_match_text(text: str, gender: str) -> str:
             new_text = text.replace("(ей)", "")
         if gender == "Женский":
             new_text = text.replace("ему(ей)", "ей")
+    if "(ла)" in text:
+        if gender == "Мужской":
+            new_text = text.replace("(ла)", "")
+        if gender == "Женский":
+            new_text = text.replace("(ла)", "ла")
 
     return new_text
