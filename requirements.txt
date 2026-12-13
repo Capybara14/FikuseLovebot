@@ -2,3 +2,4 @@ python-dotenv
 Pillow
 aiogram
 requests
+pymorphy3

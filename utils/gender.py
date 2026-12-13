@@ -1,38 +1,48 @@
-def gender_match_text(text: str, gender: str) -> str:
-    new_text = text
+import re
+import pymorphy3
 
-    if gender == "None":
-        return new_text
+morph = pymorphy3.MorphAnalyzer()
 
-    if "(её)" in text:
-        if gender == "Мужской":
-            new_text = text.replace("(её)", "")
-        if gender == "Женский":
-            new_text = text.replace("его(её)", "её")
-    if "(ее)" in text:
-        if gender == "Мужской":
-            new_text = text.replace("(ее)", "")
-        if gender == "Женский":
-            new_text = text.replace("его(ее)", "ее")
-    if "(а)" in text:
-        if gender == "Мужской":
-            new_text = text.replace("(а)", "")
-        if gender == "Женский":
-            new_text = text.replace("(а)", "а")
-    if "(лась)" in text:
-        if gender == "Мужской":
-            new_text = text.replace("(лась)", "")
-        if gender == "Женский":
-            new_text = text.replace("лся(лась)", "лась")
-    if "(ей)" in text:
-        if gender == "Мужской":
-            new_text = text.replace("(ей)", "")
-        if gender == "Женский":
-            new_text = text.replace("ему(ей)", "ей")
-    if "(ла)" in text:
-        if gender == "Мужской":
-            new_text = text.replace("(ла)", "")
-        if gender == "Женский":
-            new_text = text.replace("(ла)", "ла")
+_GENDERS = {"Мужской": "masc", "Женский": "femn"}
+_PRONOUNS = {
+    "masc": {"она": "он", "её": "его", "ее": "его", "ей": "ему", "ней": "нём"},
+    "femn": {"он": "она", "его": "её", "ему": "ей", "нём": "ней", "нем": "ней"},
+}
 
-    return new_text
+
+def gender_match_text(text: str, gender: str | None) -> str:
+    target = _GENDERS.get(gender)
+    if not text or not target:
+        return text
+
+    text = re.sub(r"\((?:а|е[ёе]|ей|лась|ла)\)", "", text, flags=re.IGNORECASE)
+    pronouns = _PRONOUNS[target]
+    tokens = re.split(r"([а-яёА-ЯЁ]+)", text)
+
+    for i, word in enumerate(tokens):
+        if not word.isalpha():
+            continue
+
+        lower = word.lower()
+        if lower in pronouns:
+            new_word = pronouns[lower]
+        else:
+            parsed = morph.parse(word)[0]
+            pos = parsed.tag.POS
+            is_past_verb = pos == "VERB" and "past" in parsed.tag and "sing" in parsed.tag
+            is_short = pos in {"ADJS", "PRTS"} and "sing" in parsed.tag
+            if not (is_past_verb or is_short) or target in parsed.tag:
+                continue
+            inflected = parsed.inflect({target})
+            if not inflected:
+                continue
+            new_word = inflected.word
+
+        if word.isupper():
+            tokens[i] = new_word.upper()
+        elif word[0].isupper():
+            tokens[i] = new_word.capitalize()
+        else:
+            tokens[i] = new_word
+
+    return "".join(tokens)

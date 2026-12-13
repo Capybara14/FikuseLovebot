@@ -1,8 +1,6 @@
 import asyncio
-
 from aiogram import Bot, Dispatcher
 from aiogram.types import BotCommand
-
 import wispbyte_waker
 from handlers import handler_router
 from database.storage import Storage
@@ -33,7 +31,6 @@ async def on_shutdown(storage: Storage, bot):
 
 async def main():
     bot = Bot(token=config.BOT_TOKEN)
-
     storage = Storage(config.FILE_USERS_PATH, config.FILE_COMMANDS_PATH, config.FILE_CHATS_PATH, config.TIMEOUT)
     storage.load_cache()
 
