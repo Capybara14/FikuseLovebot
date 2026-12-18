@@ -77,14 +77,12 @@ async def inline_buttons_handler(call: types.CallbackQuery, callback_data: BtnCa
 
 
 def format_command_details(cmd):
-    premium_emoji = format_emoji_html(cmd) if cmd.get("custom_emoji_id") else "отсутствует"
     return (
         f"<b>Детали команды:</b>\n\n"
         f"   • <i>Название:</i> {format_title_html(cmd)}\n"
         f"   • <i>Текст согласия:</i> {html.escape(cmd['text_response'])}\n"
         f"   • <i>Текст отказа:</i> {html.escape(cmd['text_deny'])}\n"
-        f"   • <i>Стикер-превью:</i> {'есть' if cmd.get('thumb_url') else 'отсутствует'}\n"
-        f"   • <i>Премиум эмодзи:</i> {premium_emoji}\n\n"
+        f"   • <i>Стикер-превью:</i> {'есть' if cmd.get('thumb_url') else 'отсутствует'}\n\n"
         f"<i>Число использований:</i> {cmd['uses_count']}\n"
     )
 

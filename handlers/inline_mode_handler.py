@@ -43,7 +43,6 @@ async def inline_handler(query: types.InlineQuery, storage):
     results = []
     for cmd in all_commands:
         emoji = cmd["title"].split()[0]
-        emoji_html = format_emoji_html(cmd)
         if (not user_input_search or user_input_search in cmd["title"].lower()) and len(results) < 50:
             if "add_cmd" in recipient_user_name and recipient_user_name.split(":")[1] in storage.users_cache.get(
                     user_id).get("chats"):
@@ -94,12 +93,12 @@ async def inline_handler(query: types.InlineQuery, storage):
             elif recipient_user_name == "" or user_name == recipient_user_name:
                 results.append(
                     types.InlineQueryResultArticle(
-                        id=cmd["id"],
+                        id=f"req:{cmd['id']}",
                         title=cmd["title"],
                         description=user_first_name + " " + gender_match_text(cmd["text_response"],
                                                                               user_gender) + " @username",
                         input_message_content=types.InputTextMessageContent(message_text=(
-                            f'{emoji_html} | <b>{html_link_to_user(user_id, user_name)}'
+                            f'{emoji} | <b>{html_link_to_user(user_id, user_name)}'
                             f"{html.escape(user_first_name)}</a> "
                             f"хочет {html.escape(cmd['title'].split(maxsplit=1)[-1].lower())}</b>"),
                             parse_mode="HTML",
@@ -119,7 +118,7 @@ async def inline_handler(query: types.InlineQuery, storage):
                         description=user_first_name + " " + gender_match_text(cmd["text_response"],
                                                                               user_gender) + f" @{recipient_user_name}",
                         input_message_content=types.InputTextMessageContent(message_text=(
-                            f'{emoji_html} | <b>{html_link_to_user(user_id, user_name)}'
+                            f'{emoji} | <b>{html_link_to_user(user_id, user_name)}'
                             f"{html.escape(user_first_name)}</a> "
                             f"{gender_match_text(cmd['text_response'], user_gender)} "
                             f'{html_link_to_user(None, recipient_user_name)}{html.escape(recipient_first_name)}</a></b>'
@@ -137,9 +136,34 @@ async def inline_handler(query: types.InlineQuery, storage):
                        cache_time=10, is_personal=True)
 
 
-@inline_handler_router.chosen_inline_result(F.result_id.startswith("direct:"))
-async def handle_chosen_inline(result: types.ChosenInlineResult, storage: Storage, state):
-    storage.increment_uses(result.result_id.removeprefix("direct:"))
+@inline_handler_router.chosen_inline_result(F.result_id.startswith(("direct:", "req:")))
+async def handle_chosen_inline(result: types.ChosenInlineResult, storage: Storage, bot):
+    is_direct = result.result_id.startswith("direct:")
+    cmd_id = result.result_id.split(":", 1)[1]
+    if is_direct:
+        storage.increment_uses(cmd_id)
+
+    cmd = storage.find_cmd(cmd_id)
+    if not result.inline_message_id or not cmd or not cmd.get("custom_emoji_id"):
+        return
+
+    user_id = str(result.from_user.id)
+    user_name = result.from_user.username.lower() if result.from_user.username else None
+    header = f'{format_emoji_html(cmd)} | <b>{html_link_to_user(user_id, user_name)}{html.escape(result.from_user.first_name)}</a> '
+    if is_direct:
+        parts = result.query.strip().lower().split(" ")
+        recipient = parts[0][1:] if parts[0].startswith("@") else parts[-1][1:]
+        gender = storage.users_cache.get(user_id, {}).get("gender")
+        text = f'{header}{gender_match_text(cmd["text_response"], gender)} {html_link_to_user(None, recipient)}{html.escape(storage.usernames_cache.get(recipient, recipient))}</a></b>'
+        reply_markup = response_keyboard(user_name)
+    else:
+        text = f"{header}хочет {html.escape(cmd['title'].split(maxsplit=1)[-1].lower())}</b>"
+        reply_markup = inquery_keyboard(cmd_id, user_id)
+
+    await bot.edit_message_text(
+        text=text, inline_message_id=result.inline_message_id, reply_markup=reply_markup,
+        parse_mode="HTML", link_preview_options=types.LinkPreviewOptions(is_disabled=True),
+    )
 
 
 @inline_handler_router.message(F.via_bot, F.text.startswith("add_cmd "))
