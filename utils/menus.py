@@ -1,7 +1,7 @@
 from aiogram.enums import ButtonStyle
 from aiogram.types import InputRichBlockSectionHeading, InputRichMessage, InputRichBlockParagraph, \
     InputRichBlockButtons, rich_message_button, RichMessageButton, InputRichBlockTable, RichBlockTableCell, \
-    RichTextButton
+    RichTextButton, RichTextCustomEmoji
 
 import config
 from keyboards.callbacks import BtnCallback
@@ -23,8 +23,17 @@ async def cmd_menu(message, bot, storage, target_id=None, bot_message_id=None, p
         head = InputRichBlockSectionHeading(size=1, text="📋 Ваши RP-команды:")
         page_cmds = cmds[page * per_page:(page + 1) * per_page]
         for cmd in page_cmds:
+            if cmd.get("custom_emoji_id"):
+                parts = cmd["title"].split(maxsplit=1)
+                custom_emoji = RichTextCustomEmoji(
+                    custom_emoji_id=str(cmd["custom_emoji_id"]),
+                    alternative_text=parts[0],
+                )
+                cell_text = [custom_emoji, f" {parts[1]}"] if len(parts) > 1 else custom_emoji
+            else:
+                cell_text = cmd["title"]
             table.append([
-                RichBlockTableCell(text=cmd["title"], align="left", valign="middle"),
+                RichBlockTableCell(text=cell_text, align="left", valign="middle"),
                 RichBlockTableCell(
                     text=RichTextButton(button=RichMessageButton(text="Детали", style=ButtonStyle.PRIMARY,
                                                                  callback_data=BtnCallback(

@@ -1,5 +1,5 @@
 import asyncio
-from asyncio import create_task
+import html
 
 from aiogram import F, types, Router, Bot
 from aiogram.filters import Command
@@ -9,7 +9,7 @@ from aiogram.fsm.state import StatesGroup, State
 from database.sticker import process_and_upload_sticker
 from keyboards.pm_mode_keyboards import final_step_keyboard, back_cmd_menu_keyboard, \
     cancel_cmd_create_keyboard
-from utils.text import clean_md
+from utils.text import clean_md, format_emoji_html, format_title_html
 
 create_command_router = Router()
 
@@ -26,7 +26,7 @@ class CreateCmd(StatesGroup):
 async def enter_the_name(message: types.Message, state: FSMContext):
     await state.update_data(title=clean_md(message.text).capitalize().strip())
     await message.answer(
-        text="*Введите эмодзи для команды*\n\n(_Будет располагаться рядом с названием_)",
+        text="*Введите эмодзи для команды*\n\n(_Можно отправить обычное или премиум-эмодзи — будет располагаться рядом с названием_)",
         parse_mode="Markdown", reply_markup=cancel_cmd_create_keyboard()
     )
     await state.set_state(CreateCmd.emoji)
@@ -34,7 +34,20 @@ async def enter_the_name(message: types.Message, state: FSMContext):
 
 @create_command_router.message(CreateCmd.emoji, F.text)
 async def enter_the_emoji(message: types.Message, state: FSMContext):
-    await state.update_data(title=clean_md(message.text) + " " + await state.get_value("title"))
+    custom_emoji = next(
+        (e for e in (message.entities or ()) if e.type == "custom_emoji" and e.custom_emoji_id),
+        None,
+    )
+    if custom_emoji:
+        emoji = clean_md(custom_emoji.extract_from(message.text))
+        custom_emoji_id = custom_emoji.custom_emoji_id
+    else:
+        emoji = clean_md(message.text)
+        custom_emoji_id = None
+    await state.update_data(
+        title=emoji + " " + await state.get_value("title"),
+        custom_emoji_id=custom_emoji_id,
+    )
     await message.answer(text="*Отправьте стикер для иконки команды*\n\n(_Напишите /skip для пропуска_)",
                         parse_mode="Markdown", reply_markup=cancel_cmd_create_keyboard())
     await state.set_state(CreateCmd.thumb_url)
@@ -93,6 +106,7 @@ async def final_check(message, state, storage):
     data = await state.get_data()
     new_command = {
         "title": data["title"],
+        "custom_emoji_id": data["custom_emoji_id"],
         "thumb_url": data["thumb_url"],
         "text_response": data["response"],
         "text_deny": data["deny"],
@@ -106,14 +120,16 @@ async def final_check(message, state, storage):
         commands_max_num = max([int(i["id"].split("_")[1]) for i in storage.commands_cache[user_id]]) + 1
     storage.commands_cache[user_id].append(new_command | {"id": f"{user_id}_{commands_max_num}"})
 
+    premium_emoji = format_emoji_html(new_command) if new_command.get("custom_emoji_id") else "отсутствует"
     await message.answer(
-        text=f"*Проверьте правильность ввода:*\n\n"
-             f"   • _Название:_ {new_command['title']}\n"
-             f"   • _Согласие:_ {new_command['text_response']}\n"
-             f"   • _Отказ:_ {new_command['text_deny']}\n"
-             f"   • _Стикер-превью:_ {"есть" if new_command.get("thumb_url", None) else "отсутствует"}",
+        text=f"<b>Проверьте правильность ввода:</b>\n\n"
+             f"   • <i>Название:</i> {format_title_html(new_command)}\n"
+             f"   • <i>Согласие:</i> {html.escape(new_command['text_response'])}\n"
+             f"   • <i>Отказ:</i> {html.escape(new_command['text_deny'])}\n"
+             f"   • <i>Стикер-превью:</i> {'есть' if new_command.get('thumb_url') else 'отсутствует'}\n"
+             f"   • <i>Премиум эмодзи:</i> {premium_emoji}",
         reply_markup=final_step_keyboard(f"{user_id}_{commands_max_num}"),
-        parse_mode="Markdown"
+        parse_mode="HTML"
     )
     await state.clear()
 

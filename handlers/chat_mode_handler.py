@@ -11,7 +11,7 @@ from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError
 import config
 from keyboards.inline_mode_keyboards import response_keyboard
 from utils.gender import gender_match_text
-from utils.text import html_link_to_user
+from utils.text import html_link_to_user, format_emoji_html
 
 chat_mode_router = Router()
 chat_mode_router.message.filter(F.chat.type.in_({"group", "supergroup"}))
@@ -233,7 +233,7 @@ async def rp_handler(message: types.Message, storage):
 
     gender = storage.users_cache.get(str(author_id), {}).get("gender")
     text = (
-        f'{cmd["title"].split()[0]} | '
+        f'{format_emoji_html(cmd)} | '
         f"<b>{link_author}{html.escape(author_first_name)}</a> "
         f"{gender_match_text(cmd['text_response'], gender)} "
         f"{link_target}{html.escape(target_first_name)}</a></b>"

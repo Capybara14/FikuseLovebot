@@ -12,7 +12,7 @@ from keyboards.pm_mode_keyboards import back_cmd_menu_keyboard, commands_keyboar
 from keyboards.inline_mode_keyboards import response_keyboard
 from utils.gender import gender_match_text
 from utils.menus import chat_menu, cmd_menu, choose_chat_menu
-from utils.text import html_link_to_user
+from utils.text import html_link_to_user, format_emoji_html, format_title_html
 
 callback_handler_router = Router()
 
@@ -31,7 +31,7 @@ async def inline_buttons_handler(call: types.CallbackQuery, callback_data: BtnCa
         if not cmd:
             await call.answer()
             return
-        emoji = cmd["title"].split()[0]
+        emoji = format_emoji_html(cmd)
         if str(call.from_user.id) != author_msg_user_id:
             storage.increment_uses(cmd_id)
             text = (
@@ -77,13 +77,15 @@ async def inline_buttons_handler(call: types.CallbackQuery, callback_data: BtnCa
 
 
 def format_command_details(cmd):
+    premium_emoji = format_emoji_html(cmd) if cmd.get("custom_emoji_id") else "отсутствует"
     return (
-        f"*Детали команды:*\n\n"
-        f"   • _Название:_ {cmd['title']}\n"
-        f"   • _Текст согласия:_ {cmd['text_response']}\n"
-        f"   • _Текст отказа:_ {cmd['text_deny']}\n"
-        f"   • _Стикер-превью:_ {'есть' if cmd.get('thumb_url', None) else 'отсутствует'}\n\n"
-        f"_Число использований:_ {cmd['uses_count']}\n"
+        f"<b>Детали команды:</b>\n\n"
+        f"   • <i>Название:</i> {format_title_html(cmd)}\n"
+        f"   • <i>Текст согласия:</i> {html.escape(cmd['text_response'])}\n"
+        f"   • <i>Текст отказа:</i> {html.escape(cmd['text_deny'])}\n"
+        f"   • <i>Стикер-превью:</i> {'есть' if cmd.get('thumb_url') else 'отсутствует'}\n"
+        f"   • <i>Премиум эмодзи:</i> {premium_emoji}\n\n"
+        f"<i>Число использований:</i> {cmd['uses_count']}\n"
     )
 
 
@@ -105,7 +107,7 @@ async def pm_buttons_handler(call: types.CallbackQuery, callback_data: BtnCallba
             chat_id=call.message.chat.id,
             message_id=call.message.message_id,
             reply_markup=command_details_keyboard(cmd_id),
-            parse_mode="Markdown",
+            parse_mode="HTML",
         )
         await call.answer()
         return
@@ -126,7 +128,7 @@ async def pm_buttons_handler(call: types.CallbackQuery, callback_data: BtnCallba
             chat_id=call.message.chat.id,
             message_id=call.message.message_id,
             reply_markup=chat_command_details_keyboard(chat_id, cmd_id),
-            parse_mode="Markdown",
+            parse_mode="HTML",
         )
         await call.answer()
         return
