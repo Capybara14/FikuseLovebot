@@ -93,7 +93,7 @@ async def enter_text_response(message, state):
     await state.update_data(response=clean_md(message.text).lower())
     await message.answer(
         "*Введите текст отказа от действия*\n\n\\[Ник того, кто отказался]  *ТЕКСТ*\n\n(_Пример: _`не хочет целоваться`)",
-        parse_mode="Markdown"
+        parse_mode="Markdown", reply_markup=cancel_cmd_create_keyboard()
     )
     await state.set_state(CreateCmd.deny)
 
