@@ -1,4 +1,3 @@
-import base64
 import io
 
 import requests
@@ -18,9 +17,14 @@ def process_and_upload_sticker(raw_bytes):
         canvas.save(out, format="PNG")
 
         res = requests.post(
-            "https://api.imgbb.com/1/upload",
-            data={"key": config.IMGBB_KEY, "image": base64.b64encode(out.getvalue()).decode("utf-8")}, timeout=10).json()
-        return res.get("data", {}).get("url")
+            "https://upload.imagekit.io/api/v1/files/upload",
+            auth=(config.IMAGEKIT_PRIVATE_KEY, ""),
+            files={"file": ("sticker.png", out.getvalue(), "image/png")},
+            data={"fileName": "sticker.png"},
+            timeout=10,
+        )
+        res.raise_for_status()
+        return res.json().get("url")
     except Exception as e:
         print(e)
         return None
