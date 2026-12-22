@@ -26,7 +26,7 @@ class CreateCmd(StatesGroup):
 async def enter_the_name(message: types.Message, state: FSMContext):
     await state.update_data(title=clean_md(message.text).capitalize().strip())
     await message.answer(
-        text="*Введите эмодзи для команды*\n\n(_Можно отправить обычное или премиум-эмодзи — будет располагаться рядом с названием_)",
+        text="*Введите эмодзи*\n\n(_Можно отправить обычное или премиум-эмодзи — будет располагаться рядом с названием_)",
         parse_mode="Markdown", reply_markup=cancel_cmd_create_keyboard()
     )
     await state.set_state(CreateCmd.emoji)
