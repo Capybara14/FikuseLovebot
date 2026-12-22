@@ -57,7 +57,7 @@ async def enter_the_emoji(message: types.Message, state: FSMContext):
 async def skip_sticker(message: types.Message, state: FSMContext):
     await state.update_data(thumb_url=None)
     await message.answer(
-        text="*Введите текст совершённого действия*\n\n\\[Твой ник]  *ТЕКСТ*  \\[Ник того, кто принял]\n\n(_Пример: _`поцеловал(а)`)",
+        text="*Введите текст совершённого действия*\n\n\\[Твой ник]  *ТВОЙ ТЕКСТ*  \\[Ник того, кто принял]\n\n(_Пример: _`поцеловал(а)`)",
         parse_mode="Markdown", reply_markup=cancel_cmd_create_keyboard())
     await state.set_state(CreateCmd.response)
 
@@ -82,7 +82,7 @@ async def enter_the_sticker(message: types.Message, bot: Bot, state: FSMContext)
 
     await state.update_data(thumb_url=thumb_url)
     await message.answer(
-        text="*Введите текст совершённого действия*\n\n\\[Твой ник]  *ТЕКСТ*  \\[Ник того, кто принял]\n\n(_Пример: _`поцеловал(а)`)",
+        text="*Введите текст совершённого действия*\n\n\\[Твой ник]  *ТВОЙ ТЕКСТ*  \\[Ник того, кто принял]\n\n(_Пример: _`поцеловал(а)`)",
         parse_mode="Markdown", reply_markup=cancel_cmd_create_keyboard()
     )
     await state.set_state(CreateCmd.response)
@@ -92,7 +92,7 @@ async def enter_the_sticker(message: types.Message, bot: Bot, state: FSMContext)
 async def enter_text_response(message, state):
     await state.update_data(response=clean_md(message.text).lower())
     await message.answer(
-        "*Введите текст отказа от действия*\n\n\\[Ник того, кто отказался]  *ТЕКСТ*\n\n(_Пример: _`не хочет целоваться`)",
+        "*Введите текст отказа от действия*\n\n\\[Ник того, кто отказался]  *ТВОЙ ТЕКСТ*\n\n(_Пример: _`не хочет целоваться`)",
         parse_mode="Markdown", reply_markup=cancel_cmd_create_keyboard()
     )
     await state.set_state(CreateCmd.deny)

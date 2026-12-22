@@ -4,7 +4,7 @@ from aiogram import Router, F, types
 from aiogram.fsm.context import FSMContext
 
 import config
-from handlers.create_command import CreateCmd, successfully_create
+from handlers.create_command import successfully_create
 from handlers.pm_commands_handler import create_command
 from keyboards.callbacks import BtnCallback
 from keyboards.pm_mode_keyboards import back_cmd_menu_keyboard, commands_keyboard, \
