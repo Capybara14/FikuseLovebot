@@ -179,7 +179,7 @@ async def add_cmd_from_inline(message: types.Message, storage, bot):
         cmds[storage.find_cmd(cmd_id)["title"][2:].lower().strip()] = cmd_id
         chat = await bot.get_chat(chat_id)
         title = chat.title or f"{chat_id}"
-        await chat_menu(bot_message_id, chat_id, title, storage, message, bot)
         await message.delete()
+        await chat_menu(bot_message_id, chat_id, title, storage, message, bot)
     else:
         await bot.send_message(chat_id=message.from_user.id, text="❗ Вы достигли лимита команд")
